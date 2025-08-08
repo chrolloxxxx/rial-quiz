@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rialo Blockchain Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #fff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            color: #ccc;
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .quiz-container.active {
+            display: block;
+        }
+        
+        .question-card {
+            background: rgba(30, 30, 30, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .question-number {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-bottom: 10px;
+            color: #888;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            color: #fff;
+        }
+        
+        .answer-option {
+            background: rgba(40, 40, 40, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #e0e0e0;
+        }
+        
+        .answer-option:hover {
+            background: rgba(50, 50, 50, 0.9);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+        
+        .answer-option.selected {
+            background: rgba(134, 239, 172, 0.2);
+            border-color: #86efac;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(134, 239, 172, 0.3);
+        }
+        
+        .answer-option.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+        }
+        
+        .answer-option.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #333, #555);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(45deg, #444, #666);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(40, 40, 40, 0.8);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(50, 50, 50, 0.9);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+        
+        .results-screen.active {
+            display: block;
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 20px 0;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+        
+        .score-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #ccc;
+        }
+        
+        .share-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn-twitter {
+            background: #1da1f2;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-twitter:hover {
+            background: #0d8bd9;
+            transform: translateY(-2px);
+        }
+        
+        .start-screen {
+            text-align: center;
+        }
+        
+        .start-screen.hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+            }
+            
+            .share-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Rialo Blockchain Quiz</h1>
+            <p>Test your knowledge about Rialo's revolutionary blockchain platform</p>
+        </div>
+        
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <button class="btn btn-primary" onclick="startQuiz()">Start Quiz</button>
+        </div>
+        
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="quiz-container">
+            <div id="questionCard" class="question-card">
+                <div id="questionNumber" class="question-number"></div>
+                <div id="questionText" class="question-text"></div>
+                <div id="answersContainer"></div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button id="prevBtn" class="btn btn-secondary" onclick="previousQuestion()">Previous</button>
+                <button id="nextBtn" class="btn btn-primary" onclick="nextQuestion()">Next</button>
+            </div>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="results-screen">
+            <h2>🎉 Quiz Complete!</h2>
+            <div id="scoreDisplay" class="score-display"></div>
+            <div id="scoreText" class="score-text"></div>
+            
+            <div class="share-buttons">
+                <button id="shareBtn" class="btn btn-twitter" onclick="shareScore()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    Share on X
+                </button>
+                <button class="btn btn-secondary" onclick="restartQuiz()">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is Rialo's main goal?",
+                answers: [
+                    "To be the fastest blockchain by TPS",
+                    "To bridge web3 with the real world through seamless UX and native integrations",
+                    "To replace all existing web2 apps",
+                    "To focus only on gaming dapps"
+                ],
+                correct: 1
+            },
+            {
+                question: "Rialo lets smart contracts pull live data from the internet using:",
+                answers: [
+                    "Oracles only",
+                    "CSV file uploads",
+                    "One-liner HTTPS calls",
+                    "Email requests"
+                ],
+                correct: 2
+            },
+            {
+                question: "True or false: Rialo requires developers to run expensive indexers to access real-time data.",
+                answers: [
+                    "True",
+                    "False"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of these is NOT a problem Rialo is solving for users?",
+                answers: [
+                    "Unpredictable transaction costs",
+                    "Wallet UX friction",
+                    "Free NFT airdrops for everyone",
+                    "Loss of social identity when moving to web3"
+                ],
+                correct: 2
+            },
+            {
+                question: "Rialo's \"real world identity\" feature allows users to:",
+                answers: [
+                    "Log in with email, SMS, or social accounts",
+                    "Rent NFTs from others",
+                    "Hide their blockchain history",
+                    "Mine bitcoin directly from the chain"
+                ],
+                correct: 0
+            },
+            {
+                question: "What powers Rialo's advanced smart contract features like async/await and onchain loops?",
+                answers: [
+                    "RISC-V architecture",
+                    "EVM++",
+                    "Quantum computing",
+                    "Sharding"
+                ],
+                correct: 0
+            },
+            {
+                question: "True or false: Rialo's design is described as \"supermodular,\" meaning each capability amplifies the others.",
+                answers: [
+                    "True",
+                    "False"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which real-world-inspired feature adds security similar to web2 accounts?",
+                answers: [
+                    "Gasless transactions",
+                    "2FA (two-factor authentication)",
+                    "NFT staking",
+                    "Token wrapping"
+                ],
+                correct: 1
+            },
+            {
+                question: "Developers on Rialo avoid which common web3 headache?",
+                answers: [
+                    "Babysitting off-chain monitoring bots",
+                    "Coding business logic",
+                    "Integrating with APIs",
+                    "Debugging code locally"
+                ],
+                correct: 0
+            },
+            {
+                question: "Rialo's analogy to smartphones highlights:",
+                answers: [
+                    "Its role in combining multiple capabilities into one seamless platform",
+                    "Its need for hardware upgrades",
+                    "Its focus on photography apps",
+                    "Its requirement for 5G internet"
+                ],
+                correct: 0
+            }
+        ];
+
+        let shuffledQuestions = [];
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function shuffleAnswers(question) {
+            const correctAnswer = question.answers[question.correct];
+            const shuffledAnswers = shuffleArray(question.answers);
+            const newCorrectIndex = shuffledAnswers.indexOf(correctAnswer);
+            
+            return {
+                ...question,
+                answers: shuffledAnswers,
+                correct: newCorrectIndex
+            };
+        }
+
+        function startQuiz() {
+            // Shuffle questions and their answers
+            shuffledQuestions = shuffleArray(questions).map(shuffleAnswers);
+            currentQuestion = 0;
+            userAnswers = new Array(shuffledQuestions.length).fill(-1);
+            score = 0;
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('active');
+            
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = shuffledQuestions[currentQuestion];
+            const questionNumber = document.getElementById('questionNumber');
+            const questionText = document.getElementById('questionText');
+            const answersContainer = document.getElementById('answersContainer');
+            
+            questionNumber.textContent = `Question ${currentQuestion + 1} of ${shuffledQuestions.length}`;
+            questionText.textContent = question.question;
+            
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'answer-option';
+                answerDiv.textContent = answer;
+                answerDiv.onclick = () => selectAnswer(index);
+                
+                if (userAnswers[currentQuestion] === index) {
+                    answerDiv.classList.add('selected');
+                }
+                
+                answersContainer.appendChild(answerDiv);
+            });
+            
+            updateNavigationButtons();
+        }
+
+        function selectAnswer(answerIndex) {
+            userAnswers[currentQuestion] = answerIndex;
+            
+            // Update visual selection
+            const options = document.querySelectorAll('.answer-option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[answerIndex].classList.add('selected');
+            
+            updateNavigationButtons();
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === shuffledQuestions.length - 1) {
+                nextBtn.textContent = 'Finish Quiz';
+                nextBtn.disabled = userAnswers[currentQuestion] === -1;
+            } else {
+                nextBtn.textContent = 'Next';
+                nextBtn.disabled = userAnswers[currentQuestion] === -1;
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < shuffledQuestions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            // Calculate score
+            score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === shuffledQuestions[index].correct) {
+                    score++;
+                }
+            });
+            
+            // Show results
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+            
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreText = document.getElementById('scoreText');
+            
+            scoreDisplay.textContent = `${score}/${shuffledQuestions.length}`;
+            
+            let message = '';
+            switch(score) {
+                case 10:
+                    message = `🔥 10/10 – rialo master – i am the real world chain.`;
+                    break;
+                case 9:
+                    message = `🔥 9/10 – rialo master – i am the real world chain.`;
+                    break;
+                case 8:
+                    message = `⚡ 8/10 – rialo pro – web3? i'm already in web3.5.`;
+                    break;
+                case 7:
+                    message = `⚡ 7/10 – rialo pro – web3? i'm already in web3.5.`;
+                    break;
+                case 6:
+                    message = `🌱 6/10 – rialo rookie – getting there, rialo 101 complete.`;
+                    break;
+                case 5:
+                    message = `🌱 5/10 – rialo rookie – getting there, rialo 101 complete.`;
+                    break;
+                case 4:
+                    message = `💡 4/10 – rialo explorer – early days, time to learn more.`;
+                    break;
+                case 3:
+                    message = `💡 3/10 – rialo explorer – early days, time to learn more.`;
+                    break;
+                case 2:
+                    message = `💡 2/10 – rialo explorer – early days, time to learn more.`;
+                    break;
+                case 1:
+                    message = `💡 1/10 – rialo explorer – early days, time to learn more.`;
+                    break;
+                case 0:
+                default:
+                    message = `💡 0/10 – rialo explorer – early days, time to learn more.`;
+                    break;
+            }
+            
+            scoreText.innerHTML = message;
+        }
+
+        function shareScore() {
+            const percentage = Math.round((score / shuffledQuestions.length) * 100);
+            const text = `I just scored ${score}/${shuffledQuestions.length} (${percentage}%) on the Rialo Blockchain Quiz! 🚀 Test your knowledge about the future of web3! #Rialo #Blockchain #Web3`;
+            const url = window.location.href;
+            
+            const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+            window.open(twitterUrl, '_blank');
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        // Initialize
+        document.getElementById('startScreen').classList.remove('hidden');
+    </script>
+</body>
+</html>
